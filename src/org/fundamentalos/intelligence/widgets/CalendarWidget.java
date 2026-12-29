@@ -26,9 +26,9 @@ import android.util.Log;
 import org.fundamentalos.intelligence.R;
 import org.fundamentalos.intelligence.calendar.CalendarRepository;
 import org.fundamentalos.lockscreen.widget.WeatherWidgetKt;
-import org.fundamentalos.lockscreen.widget.WidgetContent;
-import org.fundamentalos.lockscreen.widget.WidgetLayout;
-import org.fundamentalos.lockscreen.widget.WidgetNode;
+import org.fundamentalos.widget.WidgetContent;
+import org.fundamentalos.widget.WidgetLayout;
+import org.fundamentalos.widget.WidgetNode;
 
 import java.time.LocalDate;
 import java.util.TimeZone;
@@ -46,12 +46,11 @@ class CalendarWidget extends LockscreenWidget {
     private long mChangesAt;
 
     CalendarWidget(Context context, Handler handler) {
-        super(context, handler, "calendar", 2);
+        super(context, handler, "calendar");
         mRepository = new CalendarRepository(context);
     }
 
-    @Override
-    String name() {
+    private String name() {
         return context.getString(R.string.widget_calendar);
     }
 
@@ -134,7 +133,6 @@ class CalendarWidget extends LockscreenWidget {
         content.layout = WidgetLayout.INSTANCE.toJson(layout);
         content.description = description;
         content.open = mRepository.tapIntent(openAt);
-        content.sensitive = true;
         content.validUntil = validUntil;
         return content;
     }

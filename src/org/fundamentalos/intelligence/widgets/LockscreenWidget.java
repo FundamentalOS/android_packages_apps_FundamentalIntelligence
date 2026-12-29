@@ -19,30 +19,32 @@ package org.fundamentalos.intelligence.widgets;
 import android.content.Context;
 import android.os.Handler;
 
-import org.fundamentalos.lockscreen.widget.WidgetContent;
+import org.fundamentalos.widget.WidgetContent;
 
 /**
  * One widget of the lock screen. Everything runs on the thread of the handler, and only while
  * somebody shows the widget, between start() and stop().
  */
 abstract class LockscreenWidget {
-    /** Saved with the user's lock screen, so it never changes. */
+    /** As declared in res/xml/widgets.xml. */
     final String id;
-    /** Of the four columns of the row: 1 is round, 2 is wide. */
-    final int columns;
 
     protected final Context context;
     protected final Handler handler;
 
-    LockscreenWidget(Context context, Handler handler, String id, int columns) {
+    LockscreenWidget(Context context, Handler handler, String id) {
         this.context = context;
         this.handler = handler;
         this.id = id;
-        this.columns = columns;
     }
 
-    /** In the language of the system. */
-    abstract String name();
+    /**
+     * Whether it can do without what is stored on the phone and without most other apps, until the
+     * phone has been unlocked for the first time.
+     */
+    boolean worksBeforeUnlock() {
+        return false;
+    }
 
     /** From now on {@code changed} is to be called, on any thread, when content() has changed. */
     abstract void start(Runnable changed);

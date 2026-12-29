@@ -26,9 +26,9 @@ import org.fundamentalos.intelligence.R;
 import org.fundamentalos.intelligence.weather.WeatherRepository;
 import org.fundamentalos.lockscreen.widget.WeatherIcon;
 import org.fundamentalos.lockscreen.widget.WeatherWidgetKt;
-import org.fundamentalos.lockscreen.widget.WidgetContent;
-import org.fundamentalos.lockscreen.widget.WidgetLayout;
-import org.fundamentalos.lockscreen.widget.WidgetNode;
+import org.fundamentalos.widget.WidgetContent;
+import org.fundamentalos.widget.WidgetLayout;
+import org.fundamentalos.widget.WidgetNode;
 
 import java.time.DateTimeException;
 import java.time.LocalDate;
@@ -48,11 +48,10 @@ class WeatherWidget extends LockscreenWidget {
     private Runnable mTimeout;
 
     WeatherWidget(Context context, Handler handler) {
-        super(context, handler, "weather", 2);
+        super(context, handler, "weather");
     }
 
-    @Override
-    String name() {
+    private String name() {
         return context.getString(R.string.widget_weather);
     }
 
@@ -119,8 +118,7 @@ class WeatherWidget extends LockscreenWidget {
                 : context.getString(R.string.widget_weather_description_range, condition, now,
                         high, low);
         final WidgetContent content = content(
-                WeatherWidgetKt.weatherLayout(condition, icon, now, high, low), description,
-                weather);
+                WeatherWidgetKt.weatherLayout(condition, icon, now, high, low), description);
         content.validUntil = validUntil;
         return content;
     }
@@ -136,24 +134,21 @@ class WeatherWidget extends LockscreenWidget {
     /** Never fetched, too old, or there is no weather app. */
     private WidgetContent noWeather(Bundle old) {
         return content(WeatherWidgetKt.weatherLayout(name(), WeatherIcon.Cloud, null, null, null),
-                context.getString(R.string.widget_unavailable, name()), old);
+                context.getString(R.string.widget_unavailable, name()));
     }
 
-    private WidgetContent content(WidgetNode layout, String description, Bundle weather) {
+    private WidgetContent content(WidgetNode layout, String description) {
         final WidgetContent content = new WidgetContent();
         content.layout = WidgetLayout.INSTANCE.toJson(layout);
         content.description = description;
-        if (weather != null) {
-            content.open = weather.getParcelable(
-                    WeatherRepository.KEY_TAP_INTENT, PendingIntent.class);
-        }
-        if (content.open == null) {
-            final Intent app = context.getPackageManager()
-                    .getLaunchIntentForPackage(WeatherRepository.WEATHER_PACKAGE);
-            if (app != null) {
-                content.open = PendingIntent.getActivity(context, 0, app,
-                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            }
+        content.isPublic = true;
+        // Not the intent of the weather app: the lock screen only opens what the widget's own app
+        // has created.
+        final Intent app = context.getPackageManager()
+                .getLaunchIntentForPackage(WeatherRepository.WEATHER_PACKAGE);
+        if (app != null) {
+            content.open = PendingIntent.getActivity(context, 0, app,
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         }
         return content;
     }

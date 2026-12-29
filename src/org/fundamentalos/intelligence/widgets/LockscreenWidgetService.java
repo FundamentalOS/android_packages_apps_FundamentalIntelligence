@@ -31,10 +31,9 @@ import android.os.RemoteException;
 import android.os.UserManager;
 import android.util.Log;
 
-import org.fundamentalos.lockscreen.widget.ILockscreenWidgetCallback;
-import org.fundamentalos.lockscreen.widget.ILockscreenWidgetProvider;
-import org.fundamentalos.lockscreen.widget.WidgetContent;
-import org.fundamentalos.lockscreen.widget.WidgetInfo;
+import org.fundamentalos.widget.IWidgetCallback;
+import org.fundamentalos.widget.IWidgetProvider;
+import org.fundamentalos.widget.WidgetContent;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -43,9 +42,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Hands out the widgets of the lock screen. SystemUI and the lock screen editor bind to it, name
- * the widgets they show and draw what they are sent. A widget only works while it is shown. Each
- * user has a process and so a service of their own.
+ * Hands out our own widgets for the lock screen; res/xml/widgets.xml declares them. SystemUI binds
+ * to it, names the widgets on display and draws what it is sent. A widget only works while it is
+ * shown. Each user has a process and so a service of their own.
  */
 public class LockscreenWidgetService extends Service {
 
@@ -81,10 +80,10 @@ public class LockscreenWidgetService extends Service {
         }
     }
 
-    private final RemoteCallbackList<ILockscreenWidgetCallback> mCallbacks =
+    private final RemoteCallbackList<IWidgetCallback> mCallbacks =
             new RemoteCallbackList<>() {
                 @Override
-                public void onCallbackDied(ILockscreenWidgetCallback callback, Object cookie) {
+                public void onCallbackDied(IWidgetCallback callback, Object cookie) {
                     mHandler.post(LockscreenWidgetService.this::updateActive);
                 }
             };
@@ -109,9 +108,9 @@ public class LockscreenWidgetService extends Service {
         mThread = new HandlerThread(TAG);
         mThread.start();
         mHandler = new Handler(mThread.getLooper());
-        // In the order in which the editor shows them.
         mSlots.add(new Slot(new WeatherWidget(this, mHandler)));
         mSlots.add(new Slot(new CalendarWidget(this, mHandler)));
+        mSlots.add(new Slot(new BatteryWidget(this, mHandler)));
         registerReceiver(mUnlocked, new IntentFilter(Intent.ACTION_USER_UNLOCKED), null, mHandler,
                 RECEIVER_NOT_EXPORTED);
     }
@@ -130,13 +129,6 @@ public class LockscreenWidgetService extends Service {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         mHandler.post(() -> {
-            mCallbacks.broadcast(callback -> {
-                try {
-                    callback.onWidgetsChanged();
-                } catch (RemoteException ignored) {
-                    // Gone; the list notices by itself.
-                }
-            });
             for (Slot slot : mSlots) publish(slot);
         });
     }
@@ -146,34 +138,21 @@ public class LockscreenWidgetService extends Service {
         return mBinder;
     }
 
-    private final ILockscreenWidgetProvider.Stub mBinder = new ILockscreenWidgetProvider.Stub() {
+    private final IWidgetProvider.Stub mBinder = new IWidgetProvider.Stub() {
         @Override
         public int getVersion() {
             return VERSION;
         }
 
         @Override
-        public List<WidgetInfo> getWidgets() {
-            final List<WidgetInfo> widgets = new ArrayList<>();
-            for (Slot slot : mSlots) {
-                final WidgetInfo info = new WidgetInfo();
-                info.id = slot.widget.id;
-                info.name = slot.widget.name();
-                info.columns = slot.widget.columns;
-                widgets.add(info);
-            }
-            return widgets;
-        }
-
-        @Override
-        public void setObserved(ILockscreenWidgetCallback callback, String[] ids) {
+        public void setObserved(IWidgetCallback callback, String[] ids) {
             if (callback == null) return;
             final Set<String> shown = ids == null ? Set.of() : new HashSet<>(Arrays.asList(ids));
             mHandler.post(() -> observe(callback, shown));
         }
     };
 
-    private void observe(ILockscreenWidgetCallback callback, Set<String> ids) {
+    private void observe(IWidgetCallback callback, Set<String> ids) {
         mCallbacks.unregister(callback);
         if (!ids.isEmpty()) mCallbacks.register(callback, ids);
         updateActive();
@@ -189,15 +168,16 @@ public class LockscreenWidgetService extends Service {
     @SuppressWarnings("unchecked")
     private void updateActive() {
         final Set<String> shown = new HashSet<>();
-        // Before the first unlock neither the weather app nor the calendar can run.
-        if (getSystemService(UserManager.class).isUserUnlocked()) {
-            final int count = mCallbacks.beginBroadcast();
-            for (int i = 0; i < count; i++) {
-                shown.addAll((Set<String>) mCallbacks.getBroadcastCookie(i));
-            }
-            mCallbacks.finishBroadcast();
+        final int count = mCallbacks.beginBroadcast();
+        for (int i = 0; i < count; i++) {
+            shown.addAll((Set<String>) mCallbacks.getBroadcastCookie(i));
         }
-        for (Slot slot : mSlots) slot.setActive(shown.contains(slot.widget.id));
+        mCallbacks.finishBroadcast();
+        final boolean unlocked = getSystemService(UserManager.class).isUserUnlocked();
+        for (Slot slot : mSlots) {
+            slot.setActive(shown.contains(slot.widget.id)
+                    && (unlocked || slot.widget.worksBeforeUnlock()));
+        }
     }
 
     /** Sends the widget to everybody who shows it. */
@@ -214,9 +194,9 @@ public class LockscreenWidgetService extends Service {
         slot.setAlarm();
     }
 
-    private static void send(ILockscreenWidgetCallback callback, String id, WidgetContent content) {
+    private static void send(IWidgetCallback callback, String id, WidgetContent content) {
         try {
-            callback.onContent(id, content);
+            callback.onContent(id, new WidgetContent[] {content});
         } catch (RemoteException e) {
             Log.w(TAG, "cannot send " + id, e);
         }

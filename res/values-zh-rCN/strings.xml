@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: FundamentalOS
-     SPDX-License-Identifier: Apache-2.0
+     Copyright (C) 2026 FundamentalOS
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
 -->
 <resources>
     <string name="smartspace_tomorrow_forecast">明天 %1$d°C / %2$d°C</string>
@@ -15,4 +26,7 @@
     <string name="widget_calendar_none">暂无日程</string>
     <string name="widget_calendar_all_day">全天</string>
     <string name="widget_calendar_until">至 %1$s</string>
+    <string name="widget_battery">电量</string>
+    <string name="widget_battery_level">电量 %1$d%%</string>
+    <string name="widget_battery_charging">电量 %1$d%%，正在充电</string>
 </resources>

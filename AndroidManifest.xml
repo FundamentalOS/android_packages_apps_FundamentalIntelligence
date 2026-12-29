@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 FundamentalOS
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.fundamentalos.intelligence">
 
-    <!-- Guards the widgets of the lock screen. SystemUI and the lock screen editor hold it. -->
-    <permission
-        android:name="org.fundamentalos.permission.BIND_LOCKSCREEN_WIDGETS"
-        android:protectionLevel="signature" />
+    <!-- Supplies widgets for the lock screen, in the same way as any other app. -->
+    <uses-permission android:name="org.fundamentalos.permission.PROVIDE_LOCKSCREEN_WIDGETS" />
 
     <!-- Permission the weather app guards its IWeatherProvider service with. -->
     <uses-permission android:name="org.fundamentalos.weather.permission.BIND_WEATHER_PROVIDER" />
@@ -40,15 +53,18 @@
             </intent-filter>
         </service>
 
-        <!-- The names are those of LockscreenContract. -->
+        <!-- The names are those of WidgetContract. -->
         <service
             android:name=".widgets.LockscreenWidgetService"
             android:directBootAware="true"
             android:permission="org.fundamentalos.permission.BIND_LOCKSCREEN_WIDGETS"
             android:exported="true">
             <intent-filter>
-                <action android:name="org.fundamentalos.lockscreen.action.WIDGET_PROVIDER" />
+                <action android:name="org.fundamentalos.widget.action.PROVIDE" />
             </intent-filter>
+            <meta-data
+                android:name="org.fundamentalos.widgets"
+                android:resource="@xml/widgets" />
         </service>
     </application>
 </manifest>

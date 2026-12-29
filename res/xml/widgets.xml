@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 FundamentalOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- In the order in which the editor shows them. The ids are saved with the user's lock screen. -->
+<widgets apiVersion="1">
+    <widget id="weather" label="@string/widget_weather" columns="2" public="true" />
+    <widget id="calendar" label="@string/widget_calendar" columns="2" />
+    <widget id="battery" label="@string/widget_battery" columns="1" public="true" />
+</widgets>
