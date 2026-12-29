@@ -28,7 +28,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.database.ContentObserver;
 import android.graphics.drawable.Icon;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -406,7 +405,7 @@ public class FundamentalSmartspaceService extends SmartspaceService
         }
 
         final long now = System.currentTimeMillis();
-        final String timeText = formatEventTime(event);
+        final String timeText = mCalendar.formatTime(event);
 
         final Icon icon = Icon.createWithResource(getPackageName(), R.drawable.ic_smartspace_calendar);
 
@@ -418,7 +417,7 @@ public class FundamentalSmartspaceService extends SmartspaceService
         if (!timeText.isEmpty()) {
             headerBuilder.setSubtitle(timeText);
         }
-        headerBuilder.setPendingIntent(calendarTapIntent(event));
+        headerBuilder.setPendingIntent(mCalendar.tapIntent(event.beginMs));
         SmartspaceAction header = headerBuilder.build();
 
         ComponentName cn = new ComponentName(this, FundamentalSmartspaceService.class);
@@ -431,29 +430,6 @@ public class FundamentalSmartspaceService extends SmartspaceService
                 .setCreationTimeMillis(now)
                 .setExpiryTimeMillis(expiry)
                 .build();
-    }
-
-    /** A short, locale-formatted time for the event: a time today, a weekday+time otherwise. */
-    private String formatEventTime(CalendarRepository.Event event) {
-        if (event.allDay) {
-            return DateUtils.formatDateTime(this, event.beginMs,
-                    DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH);
-        }
-        int flags = DateUtils.FORMAT_SHOW_TIME;
-        if (!DateUtils.isToday(event.beginMs)) {
-            flags |= DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_WEEKDAY;
-        }
-        return DateUtils.formatDateTime(this, event.beginMs, flags);
-    }
-
-    /** Tapping the calendar card opens the calendar app at the event's day/time. */
-    private PendingIntent calendarTapIntent(CalendarRepository.Event event) {
-        final Uri uri = Uri.parse("content://com.android.calendar/time/" + event.beginMs);
-        final Intent intent = new Intent(Intent.ACTION_VIEW)
-                .setData(uri)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        return PendingIntent.getActivity(this, 0, intent,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     /**

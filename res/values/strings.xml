@@ -3,4 +3,5 @@
     <string name="app_name">Fundamental Intelligence</string>
     <string name="smartspace_tomorrow_forecast">Tomorrow %1$d°C / %2$d°C</string>
     <string name="smartspace_dnd_description">Do Not Disturb</string>
+    <string name="calendar_no_title">(No title)</string>
 </resources>
