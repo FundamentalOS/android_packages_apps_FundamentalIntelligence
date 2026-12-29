@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: FundamentalOS
+     SPDX-License-Identifier: Apache-2.0
+-->
 <resources>
     <string name="smartspace_tomorrow_forecast">明天 %1$d°C / %2$d°C</string>
     <string name="smartspace_dnd_description">勿扰</string>
     <string name="calendar_no_title">（无标题）</string>
+    <string name="widget_weather">天气</string>
+    <string name="widget_weather_description">%1$s，%2$d°</string>
+    <string name="widget_weather_description_range">%1$s，%2$d°，最高 %3$d°，最低 %4$d°</string>
+    <string name="widget_unavailable">%1$s，无法获取</string>
 </resources>

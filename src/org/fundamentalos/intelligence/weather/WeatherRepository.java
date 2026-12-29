@@ -42,6 +42,13 @@ public class WeatherRepository {
     public static final String KEY_CONDITION_ICON = "conditionIcon";
     public static final String KEY_VALID_UNTIL = "validUntilMillis";
     public static final String KEY_TAP_INTENT = "tapIntent";
+    // Both int, in the unit of KEY_TEMPERATURE, with the day they are for as LocalDate.toEpochDay().
+    // Missing with weather apps that do not send them yet.
+    public static final String KEY_TODAY_TEMP_MAX = "todayTempMax";
+    public static final String KEY_TODAY_TEMP_MIN = "todayTempMin";
+    public static final String KEY_TODAY_EPOCH_DAY = "todayEpochDay";
+    /** Where that day begins and ends (tz database name); null: not known. */
+    public static final String KEY_TODAY_TIME_ZONE = "todayTimeZone";
     public static final String KEY_TOMORROW_TEMP_MAX = "tomorrowTempMax";
     public static final String KEY_TOMORROW_TEMP_MIN = "tomorrowTempMin";
     public static final String KEY_TOMORROW_DESCRIPTION = "tomorrowDescription";

@@ -20,6 +20,9 @@ android_app {
     aidl: {
         local_include_dirs: ["aidl"],
     },
+    // The AIDL and the layouts of the lock screen widgets, shared with SystemUI. In Kotlin, and it brings
+    // the standard library with it.
+    static_libs: ["FundamentalLockscreenContract"],
     resource_dirs: ["res"],
     manifest: "AndroidManifest.xml",
 

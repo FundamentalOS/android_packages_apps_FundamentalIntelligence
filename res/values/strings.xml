@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: FundamentalOS
+     SPDX-License-Identifier: Apache-2.0
+-->
 <resources>
     <string name="app_name">Fundamental Intelligence</string>
     <string name="smartspace_tomorrow_forecast">Tomorrow %1$d°C / %2$d°C</string>
     <string name="smartspace_dnd_description">Do Not Disturb</string>
     <string name="calendar_no_title">(No title)</string>
+    <string name="widget_weather">Weather</string>
+    <string name="widget_weather_description">%1$s, %2$d°</string>
+    <string name="widget_weather_description_range">%1$s, %2$d°, high %3$d°, low %4$d°</string>
+    <string name="widget_unavailable">%1$s, not available</string>
 </resources>
