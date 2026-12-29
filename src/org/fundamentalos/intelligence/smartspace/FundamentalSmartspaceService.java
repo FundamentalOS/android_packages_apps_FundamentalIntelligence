@@ -52,20 +52,6 @@ public class FundamentalSmartspaceService extends SmartspaceService
 
     private static final long TWO_HOURS_MS = 2 * 60 * 60 * 1000L;
 
-    // Snapshot Bundle keys (see IWeatherProvider). Must stay in sync with the weather app.
-    private static final String K_TEMPERATURE = "temperature";
-    private static final String K_USE_CELSIUS = "useCelsius";
-    private static final String K_WMO_CODE = "wmoCode";
-    private static final String K_IS_DAY = "isDay";
-    private static final String K_DESCRIPTION = "description";
-    private static final String K_CONDITION_ICON = "conditionIcon";
-    private static final String K_VALID_UNTIL = "validUntilMillis";
-    private static final String K_TAP_INTENT = "tapIntent";
-    private static final String K_TOMORROW_TEMP_MAX = "tomorrowTempMax";
-    private static final String K_TOMORROW_TEMP_MIN = "tomorrowTempMin";
-    private static final String K_TOMORROW_DESCRIPTION = "tomorrowDescription";
-    private static final String K_TOMORROW_ICON = "tomorrowConditionIcon";
-
     // The Pixel weather clock hides the date row and shows the current weather itself,
     // so its at-a-glance carries tomorrow's forecast instead of the calendar.
     private static final String WEATHER_CLOCK_ID = "DIGITAL_CLOCK_WEATHER";
@@ -236,23 +222,24 @@ public class FundamentalSmartspaceService extends SmartspaceService
 
         final long now = System.currentTimeMillis();
 
-        final double temperature = wx.getDouble(K_TEMPERATURE);
-        final boolean useCelsius = wx.getBoolean(K_USE_CELSIUS, true);
-        final int wmoCode = wx.getInt(K_WMO_CODE, -1);
-        final boolean isDay = wx.getBoolean(K_IS_DAY, true);
-        final String description = wx.getString(K_DESCRIPTION, "");
-        final long validUntil = wx.getLong(K_VALID_UNTIL, 0L);
+        final double temperature = wx.getDouble(WeatherRepository.KEY_TEMPERATURE);
+        final boolean useCelsius = wx.getBoolean(WeatherRepository.KEY_USE_CELSIUS, true);
+        final int wmoCode = wx.getInt(WeatherRepository.KEY_WMO_CODE, -1);
+        final boolean isDay = wx.getBoolean(WeatherRepository.KEY_IS_DAY, true);
+        final String description = wx.getString(WeatherRepository.KEY_DESCRIPTION, "");
+        final long validUntil = wx.getLong(WeatherRepository.KEY_VALID_UNTIL, 0L);
 
         final long tempRounded = Math.round(temperature);
         final String tempText = tempRounded + "°";
 
         // Condition icon from the snapshot, else fall back to the bundled test icon.
-        Icon icon = wx.getParcelable(K_CONDITION_ICON, Icon.class);
+        Icon icon = wx.getParcelable(WeatherRepository.KEY_CONDITION_ICON, Icon.class);
         if (icon == null) {
             icon = Icon.createWithResource(getPackageName(), R.drawable.ic_weather_test);
         }
 
-        final PendingIntent tapIntent = wx.getParcelable(K_TAP_INTENT, PendingIntent.class);
+        final PendingIntent tapIntent =
+                wx.getParcelable(WeatherRepository.KEY_TAP_INTENT, PendingIntent.class);
 
         // --- headerAction (smartspace weather row) ---
         SmartspaceAction.Builder headerBuilder =
@@ -295,19 +282,20 @@ public class FundamentalSmartspaceService extends SmartspaceService
     /** Builds tomorrow's forecast at-a-glance card for the weather clock, or null if none. */
     private SmartspaceTarget buildTomorrowWeatherTarget() {
         final Bundle wx = mWeather != null ? mWeather.getCurrent() : null;
-        if (wx == null || !wx.containsKey(K_TOMORROW_TEMP_MAX)) {
+        if (wx == null || !wx.containsKey(WeatherRepository.KEY_TOMORROW_TEMP_MAX)) {
             return null;
         }
-        final int tempMax = wx.getInt(K_TOMORROW_TEMP_MAX);
-        final int tempMin = wx.getInt(K_TOMORROW_TEMP_MIN);
-        final String description = wx.getString(K_TOMORROW_DESCRIPTION, "");
+        final int tempMax = wx.getInt(WeatherRepository.KEY_TOMORROW_TEMP_MAX);
+        final int tempMin = wx.getInt(WeatherRepository.KEY_TOMORROW_TEMP_MIN);
+        final String description = wx.getString(WeatherRepository.KEY_TOMORROW_DESCRIPTION, "");
         final long now = System.currentTimeMillis();
 
-        Icon icon = wx.getParcelable(K_TOMORROW_ICON, Icon.class);
+        Icon icon = wx.getParcelable(WeatherRepository.KEY_TOMORROW_ICON, Icon.class);
         if (icon == null) {
             icon = Icon.createWithResource(getPackageName(), R.drawable.ic_weather_test);
         }
-        final PendingIntent tapIntent = wx.getParcelable(K_TAP_INTENT, PendingIntent.class);
+        final PendingIntent tapIntent =
+                wx.getParcelable(WeatherRepository.KEY_TAP_INTENT, PendingIntent.class);
 
         final String title = getString(R.string.smartspace_tomorrow_forecast, tempMax, tempMin);
         SmartspaceAction.Builder headerBuilder =

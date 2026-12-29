@@ -33,6 +33,20 @@ public class WeatherRepository {
     public static final String WEATHER_PACKAGE = "org.fundamentalos.weather";
     public static final String WEATHER_ACTION = "org.fundamentalos.weather.ipc.IWeatherProvider";
 
+    // Snapshot Bundle keys (see IWeatherProvider). Must stay in sync with the weather app.
+    public static final String KEY_TEMPERATURE = "temperature";
+    public static final String KEY_USE_CELSIUS = "useCelsius";
+    public static final String KEY_WMO_CODE = "wmoCode";
+    public static final String KEY_IS_DAY = "isDay";
+    public static final String KEY_DESCRIPTION = "description";
+    public static final String KEY_CONDITION_ICON = "conditionIcon";
+    public static final String KEY_VALID_UNTIL = "validUntilMillis";
+    public static final String KEY_TAP_INTENT = "tapIntent";
+    public static final String KEY_TOMORROW_TEMP_MAX = "tomorrowTempMax";
+    public static final String KEY_TOMORROW_TEMP_MIN = "tomorrowTempMin";
+    public static final String KEY_TOMORROW_DESCRIPTION = "tomorrowDescription";
+    public static final String KEY_TOMORROW_ICON = "tomorrowConditionIcon";
+
     private static final long RECONNECT_DELAY_MS = 5_000L;
 
     /** Notified (on the main thread) whenever the cached snapshot changes. */
