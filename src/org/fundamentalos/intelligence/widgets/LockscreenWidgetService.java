@@ -111,6 +111,7 @@ public class LockscreenWidgetService extends Service {
         mHandler = new Handler(mThread.getLooper());
         // In the order in which the editor shows them.
         mSlots.add(new Slot(new WeatherWidget(this, mHandler)));
+        mSlots.add(new Slot(new CalendarWidget(this, mHandler)));
         registerReceiver(mUnlocked, new IntentFilter(Intent.ACTION_USER_UNLOCKED), null, mHandler,
                 RECEIVER_NOT_EXPORTED);
     }

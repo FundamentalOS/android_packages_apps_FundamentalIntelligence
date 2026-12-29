@@ -12,4 +12,8 @@
     <string name="widget_weather_description">%1$s, %2$d°</string>
     <string name="widget_weather_description_range">%1$s, %2$d°, high %3$d°, low %4$d°</string>
     <string name="widget_unavailable">%1$s, not available</string>
+    <string name="widget_calendar">Next event</string>
+    <string name="widget_calendar_none">No events</string>
+    <string name="widget_calendar_all_day">All day</string>
+    <string name="widget_calendar_until">Until %1$s</string>
 </resources>

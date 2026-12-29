@@ -39,7 +39,7 @@ class WeatherWidget extends LockscreenWidget {
     /** How long the weather app has to answer before the widget says that there is no weather. */
     private static final long PATIENCE_MS = 5_000L;
 
-    /** The last snapshot. Kept for the next time the lock screen shows, when the app is still starting. */
+    /** The last snapshot, for the next time the lock screen shows: the app may have to start then. */
     private static Bundle sLast;
 
     private WeatherRepository mRepository;

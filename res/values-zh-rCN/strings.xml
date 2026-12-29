@@ -11,4 +11,8 @@
     <string name="widget_weather_description">%1$s，%2$d°</string>
     <string name="widget_weather_description_range">%1$s，%2$d°，最高 %3$d°，最低 %4$d°</string>
     <string name="widget_unavailable">%1$s，无法获取</string>
+    <string name="widget_calendar">下一个日程</string>
+    <string name="widget_calendar_none">暂无日程</string>
+    <string name="widget_calendar_all_day">全天</string>
+    <string name="widget_calendar_until">至 %1$s</string>
 </resources>
