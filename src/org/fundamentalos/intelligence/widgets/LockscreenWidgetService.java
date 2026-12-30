@@ -108,9 +108,12 @@ public class LockscreenWidgetService extends Service {
         mThread = new HandlerThread(TAG);
         mThread.start();
         mHandler = new Handler(mThread.getLooper());
-        mSlots.add(new Slot(new WeatherWidget(this, mHandler)));
-        mSlots.add(new Slot(new CalendarWidget(this, mHandler)));
-        mSlots.add(new Slot(new BatteryWidget(this, mHandler)));
+        // They end on their own thread, after this service. By then the system has already taken
+        // away what was registered with it, and doing that a second time throws.
+        final Context app = getApplicationContext();
+        mSlots.add(new Slot(new WeatherWidget(app, mHandler)));
+        mSlots.add(new Slot(new CalendarWidget(app, mHandler)));
+        mSlots.add(new Slot(new BatteryWidget(app, mHandler)));
         registerReceiver(mUnlocked, new IntentFilter(Intent.ACTION_USER_UNLOCKED), null, mHandler,
                 RECEIVER_NOT_EXPORTED);
     }
