@@ -88,7 +88,8 @@ public class LockscreenWidgetService extends Service {
                 }
             };
 
-    private final BroadcastReceiver mUnlocked = new BroadcastReceiver() {
+    /** Unlocked, or another time, time zone, or 12 instead of 24 hours. */
+    private final BroadcastReceiver mChanged = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             updateActive();
@@ -114,13 +115,15 @@ public class LockscreenWidgetService extends Service {
         mSlots.add(new Slot(new WeatherWidget(app, mHandler)));
         mSlots.add(new Slot(new CalendarWidget(app, mHandler)));
         mSlots.add(new Slot(new BatteryWidget(app, mHandler)));
-        registerReceiver(mUnlocked, new IntentFilter(Intent.ACTION_USER_UNLOCKED), null, mHandler,
-                RECEIVER_NOT_EXPORTED);
+        final IntentFilter filter = new IntentFilter(Intent.ACTION_USER_UNLOCKED);
+        filter.addAction(Intent.ACTION_TIME_CHANGED);
+        filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        registerReceiver(mChanged, filter, null, mHandler, RECEIVER_NOT_EXPORTED);
     }
 
     @Override
     public void onDestroy() {
-        unregisterReceiver(mUnlocked);
+        unregisterReceiver(mChanged);
         mCallbacks.kill();
         mHandler.post(this::updateActive);
         mThread.quitSafely();
