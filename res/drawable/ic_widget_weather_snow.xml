@@ -1,0 +1,43 @@
+<!--
+     Copyright (C) 2027 FundamentalOS
+
+     Licensed under the Apache License, Version 2.0 (the "License");
+     you may not use this file except in compliance with the License.
+     You may obtain a copy of the License at
+
+          http://www.apache.org/licenses/LICENSE-2.0
+
+     Unless required by applicable law or agreed to in writing, software
+     distributed under the License is distributed on an "AS IS" BASIS,
+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     See the License for the specific language governing permissions and
+     limitations under the License.
+-->
+<!-- Material Symbols, Rounded, filled, for 20 dp (Google, Apache License 2.0). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M6.61 18.6Q6.22 18.6 5.96 18.34Q5.7 18.09 5.7 17.71Q5.7 17.32 5.96 17.06
+            Q6.21 16.8 6.59 16.8Q6.97 16.8 7.24 17.06Q7.5 17.31 7.5 17.69Q7.5 18.07 7.24 18.34
+            Q6.99 18.6 6.61 18.6Z
+            M17.41 18.6Q17.03 18.6 16.76 18.34Q16.5 18.09 16.5 17.71Q16.5 17.32 16.76 17.06
+            Q17.01 16.8 17.39 16.8Q17.78 16.8 18.04 17.06Q18.3 17.31 18.3 17.69
+            Q18.3 18.07 18.04 18.34Q17.79 18.6 17.41 18.6Z
+            M9.31 22.2Q8.93 22.2 8.66 21.94Q8.4 21.69 8.4 21.31Q8.4 20.93 8.66 20.66
+            Q8.91 20.4 9.29 20.4Q9.68 20.4 9.94 20.66Q10.2 20.91 10.2 21.29Q10.2 21.68 9.94 21.94
+            Q9.69 22.2 9.31 22.2Z
+            M12.01 18.6Q11.63 18.6 11.36 18.34Q11.1 18.09 11.1 17.71Q11.1 17.32 11.36 17.06
+            Q11.61 16.8 11.99 16.8Q12.38 16.8 12.64 17.06Q12.9 17.31 12.9 17.69
+            Q12.9 18.07 12.64 18.34Q12.39 18.6 12.01 18.6Z
+            M14.71 22.2Q14.33 22.2 14.06 21.94Q13.8 21.69 13.8 21.31Q13.8 20.93 14.06 20.66
+            Q14.31 20.4 14.69 20.4Q15.08 20.4 15.34 20.66Q15.6 20.91 15.6 21.29
+            Q15.6 21.68 15.34 21.94Q15.09 22.2 14.71 22.2Z
+            M7.38 15.6Q5.25 15.6 3.83 14.07Q2.4 12.54 2.4 10.38Q2.4 8.45 3.71 7.05
+            Q5.03 5.65 6.95 5.43Q7.73 4.01 9.08 3.21Q10.43 2.4 11.99 2.4Q14.12 2.4 15.7 3.76
+            Q17.28 5.12 17.62 7.2Q19.3 7.27 20.45 8.49Q21.6 9.71 21.6 11.4Q21.6 13.15 20.38 14.38
+            Q19.15 15.6 17.4 15.6H7.38Z" />
+</vector>

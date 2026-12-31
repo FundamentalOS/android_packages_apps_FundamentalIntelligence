@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,8 +24,6 @@ import android.os.Handler;
 
 import org.fundamentalos.intelligence.R;
 import org.fundamentalos.intelligence.weather.WeatherRepository;
-import org.fundamentalos.lockscreen.widget.WeatherIcon;
-import org.fundamentalos.lockscreen.widget.WeatherWidgetKt;
 import org.fundamentalos.widget.WidgetContent;
 import org.fundamentalos.widget.WidgetLayout;
 import org.fundamentalos.widget.WidgetNode;
@@ -37,7 +35,7 @@ import java.time.ZoneId;
 /** The weather now, from the weather app. */
 class WeatherWidget extends LockscreenWidget {
     /** How long the weather app has to answer before the widget says that there is no weather. */
-    private static final long PATIENCE_MS = 5_000L;
+    private static final long PATIENCE_MS = 1_000L;
 
     /** The last snapshot, for the next time the lock screen shows: the app may have to start then. */
     private static Bundle sLast;
@@ -90,12 +88,12 @@ class WeatherWidget extends LockscreenWidget {
                 weather == null ? 0 : weather.getLong(WeatherRepository.KEY_VALID_UNTIL);
         if (validUntil > System.currentTimeMillis()) return weather(weather, validUntil);
         mChangesAt = 0;
-        return fresh == null && mWaiting ? null : noWeather(weather);
+        return fresh == null && mWaiting ? null : unavailable();
     }
 
     private WidgetContent weather(Bundle weather, long validUntil) {
         final String condition = weather.getString(WeatherRepository.KEY_DESCRIPTION, "");
-        final WeatherIcon icon = WeatherWidgetKt.weatherIcon(
+        final int icon = WeatherLayoutKt.weatherIcon(
                 weather.getInt(WeatherRepository.KEY_WMO_CODE, -1),
                 weather.getBoolean(WeatherRepository.KEY_IS_DAY, true));
         // Already in the unit that the user has chosen in the weather app.
@@ -118,7 +116,8 @@ class WeatherWidget extends LockscreenWidget {
                 : context.getString(R.string.widget_weather_description_range, condition, now,
                         high, low);
         final WidgetContent content = content(
-                WeatherWidgetKt.weatherLayout(condition, icon, now, high, low), description);
+                WeatherLayoutKt.weatherLayout(context, condition, icon, now, high, low),
+                description);
         content.validUntil = validUntil;
         return content;
     }
@@ -132,8 +131,9 @@ class WeatherWidget extends LockscreenWidget {
     }
 
     /** Never fetched, too old, or there is no weather app. */
-    private WidgetContent noWeather(Bundle old) {
-        return content(WeatherWidgetKt.weatherLayout(name(), WeatherIcon.Cloud, null, null, null),
+    @Override
+    WidgetContent unavailable() {
+        return content(WeatherLayoutKt.noWeatherLayout(context, name()),
                 context.getString(R.string.widget_unavailable, name()));
     }
 

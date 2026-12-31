@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -56,6 +56,11 @@ abstract class LockscreenWidget {
      * fetched: the lock screen then keeps what it has.
      */
     abstract WidgetContent content();
+
+    /** Says that there is nothing to show, for the time before the first unlock. */
+    WidgetContent unavailable() {
+        return null;
+    }
 
     /** When content() changes by itself because time passes, in ms since 1970; 0: never. */
     long changesAt() {

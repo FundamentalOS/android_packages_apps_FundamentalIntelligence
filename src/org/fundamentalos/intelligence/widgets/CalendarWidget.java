@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,7 +25,6 @@ import android.util.Log;
 
 import org.fundamentalos.intelligence.R;
 import org.fundamentalos.intelligence.calendar.CalendarRepository;
-import org.fundamentalos.lockscreen.widget.WeatherWidgetKt;
 import org.fundamentalos.widget.WidgetContent;
 import org.fundamentalos.widget.WidgetLayout;
 import org.fundamentalos.widget.WidgetNode;
@@ -95,15 +94,25 @@ class CalendarWidget extends LockscreenWidget {
         // Where a tap opens the calendar if there is no event; not new for each call.
         final long hour = now - now % DateUtils.HOUR_IN_MILLIS;
         if (!mRepository.hasPermission()) {
-            return content(WeatherWidgetKt.calendarLayout(name(), null, null, null),
-                    context.getString(R.string.widget_unavailable, name()), hour, 0);
+            return noCalendar(hour);
         }
         final CalendarRepository.Event timed = mRepository.nextTimedEvent();
         if (timed != null) return timed(timed, now);
         final CalendarRepository.Event allDay = mRepository.nextAllDayEvent();
         if (allDay != null) return allDay(allDay);
         final String none = context.getString(R.string.widget_calendar_none);
-        return content(WeatherWidgetKt.calendarLayout(name(), none, null, null), none, hour, 0);
+        return content(CalendarLayoutKt.calendarLayout(name(), none, null, null), none, hour, 0);
+    }
+
+    @Override
+    WidgetContent unavailable() {
+        final long now = System.currentTimeMillis();
+        return noCalendar(now - now % DateUtils.HOUR_IN_MILLIS);
+    }
+
+    private WidgetContent noCalendar(long openAt) {
+        return content(CalendarLayoutKt.calendarLayout(name(), null, null, null),
+                context.getString(R.string.widget_unavailable, name()), openAt, 0);
     }
 
     private WidgetContent timed(CalendarRepository.Event event, long now) {
@@ -111,7 +120,7 @@ class CalendarWidget extends LockscreenWidget {
         mChangesAt = Math.min(mChangesAt, ahead ? event.beginMs : event.endMs);
         final String time = mRepository.formatRange(event, now);
         return content(
-                WeatherWidgetKt.calendarLayout(
+                CalendarLayoutKt.calendarLayout(
                         event.title, time, event.place, ahead ? event.beginMs : null),
                 describe(event, time), event.beginMs, event.endMs);
     }
@@ -125,7 +134,7 @@ class CalendarWidget extends LockscreenWidget {
                 event.beginMs / DateUtils.DAY_IN_MILLIS <= LocalDate.now().toEpochDay();
         final String day = today ? context.getString(R.string.widget_calendar_all_day)
                 : DateUtils.formatDateTime(context, begin, DateUtils.FORMAT_SHOW_WEEKDAY);
-        return content(WeatherWidgetKt.calendarLayout(event.title, day, event.place, null),
+        return content(CalendarLayoutKt.calendarLayout(event.title, day, event.place, null),
                 describe(event, day), begin, end);
     }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -163,10 +163,11 @@ public class LockscreenWidgetService extends Service {
         if (!ids.isEmpty()) mCallbacks.register(callback, ids);
         updateActive();
         for (Slot slot : mSlots) {
-            if (!slot.active || !ids.contains(slot.widget.id)) continue;
-            final WidgetContent content = slot.widget.content();
+            if (!ids.contains(slot.widget.id)) continue;
+            final WidgetContent content =
+                    slot.active ? slot.widget.content() : slot.widget.unavailable();
             if (content != null) send(callback, slot.widget.id, content);
-            slot.setAlarm();
+            if (slot.active) slot.setAlarm();
         }
     }
 

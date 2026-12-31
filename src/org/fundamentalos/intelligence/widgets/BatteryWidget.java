@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2026 FundamentalOS
+ * Copyright (C) 2026-2027 FundamentalOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,7 +25,6 @@ import android.os.BatteryManager;
 import android.os.Handler;
 
 import org.fundamentalos.intelligence.R;
-import org.fundamentalos.lockscreen.widget.BatteryWidgetKt;
 import org.fundamentalos.widget.WidgetContent;
 import org.fundamentalos.widget.WidgetLayout;
 
@@ -90,7 +89,7 @@ class BatteryWidget extends LockscreenWidget {
         if (!mKnown) return null;
         final WidgetContent content = new WidgetContent();
         content.layout = WidgetLayout.INSTANCE.toJson(
-                BatteryWidgetKt.batteryLayout(mPercent, mCharging));
+                BatteryLayoutKt.batteryLayout(context, mPercent, mCharging));
         content.description = context.getString(mCharging ? R.string.widget_battery_charging
                 : R.string.widget_battery_level, mPercent);
         content.open = PendingIntent.getActivity(context, 0,
