@@ -17,6 +17,7 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.CalendarContract;
+import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import android.util.Log;
 
@@ -28,6 +29,9 @@ public class CalendarRepository {
 
     private static final String TAG = "FundamentalCalendarRepo";
 
+    /** Of a title or a place, in characters. */
+    private static final int MAX_LENGTH = 200;
+
     /** How far ahead to look for the next event. */
     private static final long WINDOW_MS = 24L * 60 * 60 * 1000;
 
@@ -38,13 +42,17 @@ public class CalendarRepository {
         public final long beginMs;
         public final long endMs;
         public final boolean allDay;
+        /** Null if there is none. */
+        public final String place;
 
-        Event(long eventId, String title, long beginMs, long endMs, boolean allDay) {
+        Event(long eventId, String title, long beginMs, long endMs, boolean allDay,
+                String place) {
             this.eventId = eventId;
             this.title = title;
             this.beginMs = beginMs;
             this.endMs = endMs;
             this.allDay = allDay;
+            this.place = place;
         }
     }
 
@@ -101,6 +109,7 @@ public class CalendarRepository {
                 CalendarContract.Instances.BEGIN,
                 CalendarContract.Instances.END,
                 CalendarContract.Instances.ALL_DAY,
+                CalendarContract.Instances.EVENT_LOCATION,
         };
         // Not yet ended and shown on a visible calendar; soonest first.
         final String selection = CalendarContract.Instances.END + " >= ? AND "
@@ -119,12 +128,24 @@ public class CalendarRepository {
                 if (title == null || title.trim().isEmpty()) {
                     title = context.getString(R.string.calendar_no_title);
                 }
-                return new Event(eventId, title, begin, end, allDay);
+                String place = c.getString(5);
+                if (place != null) {
+                    // Some calendars put a whole address in it, one part in each line.
+                    place = place.trim().lines().findFirst().orElse("");
+                }
+                return new Event(eventId, shorten(title), begin, end, allDay,
+                        place == null || place.isEmpty() ? null : shorten(place));
             }
         } catch (Exception e) {
             Log.w(TAG, "calendar query failed", e);
         }
         return null;
+    }
+
+    /** Nobody sees more of it, and the lock screen does not take a layout of any length. */
+    private static String shorten(String s) {
+        final int length = Math.min(s.codePointCount(0, s.length()), MAX_LENGTH);
+        return s.substring(0, s.offsetByCodePoints(0, length));
     }
 
     /** A short, locale-formatted time for the event: a time today, a weekday+time otherwise. */
@@ -139,6 +160,44 @@ public class CalendarRepository {
             flags |= DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_WEEKDAY;
         }
         return DateUtils.formatDateTime(context, event.beginMs, flags);
+    }
+
+    /**
+     * From when to when an event is that has a time of day. If it is on another day, only the
+     * weekday and when it starts; if it has been running since another day, only when it ends.
+     */
+    public String formatRange(Event event, long now) {
+        if (!DateUtils.isToday(event.beginMs)) {
+            if (event.beginMs > now) return formatTime(event);
+            return context.getString(R.string.widget_calendar_until, formatEnd(event, now));
+        }
+        final String range;
+        if (DateUtils.isToday(event.endMs)) {
+            range = DateUtils.formatDateRange(context, event.beginMs, event.endMs,
+                    DateUtils.FORMAT_SHOW_TIME);
+        } else if (event.endMs - event.beginMs < DateUtils.DAY_IN_MILLIS) {
+            // Over midnight, where formatDateRange() would add both dates.
+            range = DateUtils.formatDateTime(context, event.beginMs, DateUtils.FORMAT_SHOW_TIME)
+                    + "\u2009\u2013\u2009"
+                    + DateUtils.formatDateTime(context, event.endMs, DateUtils.FORMAT_SHOW_TIME);
+        } else if (event.beginMs > now) {
+            return formatTime(event);
+        } else {
+            return context.getString(R.string.widget_calendar_until, formatEnd(event, now));
+        }
+        // "11:30 AM – 12:30 PM" is too wide for the widget.
+        return DateFormat.is24HourFormat(context) ? range
+                : range.replaceAll("[\\s\\u202f\\u2009\\u00a0]+", "");
+    }
+
+    private String formatEnd(Event event, long now) {
+        int flags = DateUtils.FORMAT_SHOW_TIME;
+        if (event.endMs - now >= 6 * DateUtils.DAY_IN_MILLIS) {
+            flags = DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH;
+        } else if (!DateUtils.isToday(event.endMs)) {
+            flags |= DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_WEEKDAY;
+        }
+        return DateUtils.formatDateTime(context, event.endMs, flags);
     }
 
     /** Opens the calendar app at that day and time. */

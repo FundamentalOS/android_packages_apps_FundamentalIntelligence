@@ -31,9 +31,10 @@ import org.fundamentalos.widget.WidgetLayout;
 import org.fundamentalos.widget.WidgetNode;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.TimeZone;
 
-/** The next event of the calendar with the time left until then. */
+/** The next event of the calendar with its place, or else the time left until then. */
 class CalendarWidget extends LockscreenWidget {
     private static final String TAG = "FundamentalWidgets";
 
@@ -88,10 +89,13 @@ class CalendarWidget extends LockscreenWidget {
         final long now = System.currentTimeMillis();
         // An event further away than the repository looks comes into view without any change.
         mChangesAt = now + DateUtils.HOUR_IN_MILLIS;
+        // Then other events are those of today.
+        mChangesAt = Math.min(mChangesAt, LocalDate.now().plusDays(1)
+                .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli());
         // Where a tap opens the calendar if there is no event; not new for each call.
         final long hour = now - now % DateUtils.HOUR_IN_MILLIS;
         if (!mRepository.hasPermission()) {
-            return content(WeatherWidgetKt.calendarLayout(name(), null, null),
+            return content(WeatherWidgetKt.calendarLayout(name(), null, null, null),
                     context.getString(R.string.widget_unavailable, name()), hour, 0);
         }
         final CalendarRepository.Event timed = mRepository.nextTimedEvent();
@@ -99,18 +103,17 @@ class CalendarWidget extends LockscreenWidget {
         final CalendarRepository.Event allDay = mRepository.nextAllDayEvent();
         if (allDay != null) return allDay(allDay);
         final String none = context.getString(R.string.widget_calendar_none);
-        return content(WeatherWidgetKt.calendarLayout(name(), none, null), none, hour, 0);
+        return content(WeatherWidgetKt.calendarLayout(name(), none, null, null), none, hour, 0);
     }
 
     private WidgetContent timed(CalendarRepository.Event event, long now) {
         final boolean ahead = event.beginMs > now;
         mChangesAt = Math.min(mChangesAt, ahead ? event.beginMs : event.endMs);
-        final String time = ahead ? mRepository.formatTime(event)
-                : context.getString(R.string.widget_calendar_until, DateUtils.formatDateTime(
-                        context, event.endMs, DateUtils.FORMAT_SHOW_TIME));
+        final String time = mRepository.formatRange(event, now);
         return content(
-                WeatherWidgetKt.calendarLayout(event.title, time, ahead ? event.beginMs : null),
-                event.title + ", " + time, event.beginMs, event.endMs);
+                WeatherWidgetKt.calendarLayout(
+                        event.title, time, event.place, ahead ? event.beginMs : null),
+                describe(event, time), event.beginMs, event.endMs);
     }
 
     private WidgetContent allDay(CalendarRepository.Event event) {
@@ -122,8 +125,12 @@ class CalendarWidget extends LockscreenWidget {
                 event.beginMs / DateUtils.DAY_IN_MILLIS <= LocalDate.now().toEpochDay();
         final String day = today ? context.getString(R.string.widget_calendar_all_day)
                 : DateUtils.formatDateTime(context, begin, DateUtils.FORMAT_SHOW_WEEKDAY);
-        return content(WeatherWidgetKt.calendarLayout(event.title, day, null),
-                event.title + ", " + day, begin, end);
+        return content(WeatherWidgetKt.calendarLayout(event.title, day, event.place, null),
+                describe(event, day), begin, end);
+    }
+
+    private static String describe(CalendarRepository.Event event, String time) {
+        return event.title + ", " + time + (event.place == null ? "" : ", " + event.place);
     }
 
     /** @param openAt the time at which a tap opens the calendar */
