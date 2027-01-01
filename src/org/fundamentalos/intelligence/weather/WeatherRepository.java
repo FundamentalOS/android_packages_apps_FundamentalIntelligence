@@ -1,4 +1,20 @@
 /*
+ * Copyright (C) 2027 FundamentalOS
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
  * FundamentalOS — FundamentalIntelligence
  *
  * Binds the FundamentalOS weather app's IWeatherProvider, caches the latest
@@ -49,10 +65,9 @@ public class WeatherRepository {
     public static final String KEY_TODAY_EPOCH_DAY = "todayEpochDay";
     /** Where that day begins and ends (tz database name); null: not known. */
     public static final String KEY_TODAY_TIME_ZONE = "todayTimeZone";
-    public static final String KEY_TOMORROW_TEMP_MAX = "tomorrowTempMax";
-    public static final String KEY_TOMORROW_TEMP_MIN = "tomorrowTempMin";
-    public static final String KEY_TOMORROW_DESCRIPTION = "tomorrowDescription";
-    public static final String KEY_TOMORROW_ICON = "tomorrowConditionIcon";
+    /** When rain or snow starts (ms since 1970), if it does in the next two hours. */
+    public static final String KEY_PRECIPITATION_STARTS_AT = "precipitationStartsAtMillis";
+    public static final String KEY_PRECIPITATION_IS_SNOW = "precipitationIsSnow";
 
     private static final long RECONNECT_DELAY_MS = 5_000L;
 

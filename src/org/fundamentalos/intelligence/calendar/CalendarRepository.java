@@ -1,4 +1,20 @@
 /*
+ * Copyright (C) 2027 FundamentalOS
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
  * FundamentalOS — FundamentalIntelligence
  *
  * Reads the next upcoming (or ongoing) calendar event through CalendarContract, for the
@@ -84,6 +100,13 @@ public class CalendarRepository {
     public Event nextTimedEvent() {
         return query(System.currentTimeMillis(),
                 " AND " + CalendarContract.Instances.ALL_DAY + " = 0");
+    }
+
+    /** As {@link #nextTimedEvent()}, but not one that has started before that time. */
+    public Event nextTimedEventFrom(long timeMs) {
+        return query(System.currentTimeMillis(),
+                " AND " + CalendarContract.Instances.ALL_DAY + " = 0"
+                        + " AND " + CalendarContract.Instances.BEGIN + " >= " + timeMs);
     }
 
     /** As {@link #nextEvent()}, but only events that take whole days. */

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     Copyright (C) 2026 FundamentalOS
+     Copyright (C) 2026-2027 FundamentalOS
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -26,6 +26,9 @@
     <!-- Read the next upcoming event for the smartspace calendar card. Pre-granted via
          default-permissions (this service has no UI to request a runtime permission). -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+
+    <!-- The battery of headphones. Granted in the same way. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <!-- Package visibility (Android 11+): required so bindService() can resolve
          the weather app's service by explicit package. -->
